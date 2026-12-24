@@ -7,11 +7,13 @@ import { flattenToAppURL } from '@plone/volto/helpers/Url/Url';
 import MyAppsConfig from '../../MyApps/MyAppsConfig';
 import Icon from '@plone/volto/components/theme/Icon/Icon';
 import settingsSVG from '@plone/volto/icons/settings.svg';
+import { Pagination } from 'semantic-ui-react';
 
-const MyAppsTemplate = ({ items, isEditMode }) => {
+const MyAppsTemplate = ({ items, isEditMode, batchSize = 25 }) => {
   const [appUids, setAppUids] = useState(null);
   const [error, setError] = useState(false);
   const [showConfig, setShowConfig] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -54,7 +56,13 @@ const MyAppsTemplate = ({ items, isEditMode }) => {
   const selectedApps = appUids
     .map((uid) => itemsByUid.get(uid))
     .filter(Boolean);
+  const totalApps = selectedApps.length;
+  const totalPages = Math.ceil(totalApps / batchSize);
 
+  const startIndex = (currentPage - 1) * batchSize;
+  const endIndex = Math.min(startIndex + batchSize, totalApps);
+
+  const paginatedApps = selectedApps.slice(startIndex, endIndex);
   return (
     <>
       <div className="listing-app-items">
@@ -74,7 +82,7 @@ const MyAppsTemplate = ({ items, isEditMode }) => {
         </div>
 
         <div className="items">
-          {selectedApps.map((item) => (
+          {paginatedApps.map((item) => (
             <div className="listing-item listing-app-compact" key={item.UID}>
               <ConditionalLink
                 openLinkInNewTab={item.opennew}
@@ -97,6 +105,34 @@ const MyAppsTemplate = ({ items, isEditMode }) => {
             </div>
           ))}
         </div>
+        {totalPages > 1 && (
+          <div className="pagination-wrapper">
+            <Pagination
+              className="desktop-pagination"
+              activePage={currentPage}
+              totalPages={totalPages}
+              onPageChange={(event, { activePage }) => {
+                setCurrentPage(activePage);
+              }}
+              firstItem={null}
+              lastItem={null}
+              prevItem={{
+                content: '‹',
+                'aria-disabled': currentPage === 1,
+                className: currentPage === 1 ? 'disabled' : '',
+              }}
+              nextItem={{
+                content: '›',
+                'aria-disabled': currentPage === totalPages,
+                className: currentPage === totalPages ? 'disabled' : '',
+              }}
+            />
+
+            <p className="total">
+              Results {startIndex + 1}–{endIndex} of {totalApps}
+            </p>
+          </div>
+        )}
       </div>
       {showConfig && (
         <MyAppsConfig
@@ -116,6 +152,7 @@ const MyAppsTemplate = ({ items, isEditMode }) => {
 MyAppsTemplate.propTypes = {
   items: PropTypes.arrayOf(PropTypes.any).isRequired,
   isEditMode: PropTypes.bool,
+  batchSize: PropTypes.number,
 };
 
 export default MyAppsTemplate;
