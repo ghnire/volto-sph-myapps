@@ -2,6 +2,14 @@
 
 <!-- towncrier release notes start -->
 
+## 0.1.1 (2026-12-24)
+
+### Feature
+
+- Add personalized pagination to the My Apps listing.
+- Integrate the My Apps listing with Volto's listing view and editor.
+- Retrieve the complete application collection for personalized listing behavior.
+
 ## 0.1.0 (2026-12-24)
 
 ### Feature

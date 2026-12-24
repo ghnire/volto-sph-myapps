@@ -1,6 +1,6 @@
 {
   "name": "@sphnl/volto-sph-myapps",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Personalized My Apps launcher for Sparknet",
   "main": "src/index.js",
   "files": [
