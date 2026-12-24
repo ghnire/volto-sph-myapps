@@ -2,6 +2,13 @@
 
 <!-- towncrier release notes start -->
 
+## 0.1.2 (2026-12-24)
+
+### Bugfix
+
+- Constrain the My Apps configuration modal to the browser viewport.
+- Add a visible scrollbar while keeping the modal header and action buttons accessible.
+
 ## 0.1.1 (2026-12-24)
 
 ### Feature
