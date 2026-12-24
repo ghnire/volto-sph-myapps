@@ -67,7 +67,7 @@ const MyAppsTemplate = ({ items, isEditMode }) => {
               onClick={() => setShowConfig(true)}
               aria-label="Configure My Apps"
               title="Configure My Apps"
-              >
+            >
               <Icon name={settingsSVG} size="20px" />
             </button>
           )}
@@ -75,10 +75,7 @@ const MyAppsTemplate = ({ items, isEditMode }) => {
 
         <div className="items">
           {selectedApps.map((item) => (
-            <div
-              className="listing-item listing-app-compact"
-              key={item.UID}
-            >
+            <div className="listing-item listing-app-compact" key={item.UID}>
               <ConditionalLink
                 openLinkInNewTab={item.opennew}
                 to={flattenToAppURL(item.applink)}
@@ -91,27 +88,27 @@ const MyAppsTemplate = ({ items, isEditMode }) => {
                   className="listing-app-icon"
                 />
 
-              <div className="listing-body">
-                <span className="listing-app-title">
-                  {item.title || item.id}
-                </span>
-              </div>
-            </ConditionalLink>
-          </div>
-        ))}
+                <div className="listing-body">
+                  <span className="listing-app-title">
+                    {item.title || item.id}
+                  </span>
+                </div>
+              </ConditionalLink>
+            </div>
+          ))}
+        </div>
       </div>
-    </div>
-    {showConfig && (
+      {showConfig && (
         <MyAppsConfig
-            items={items}
-            selectedUids={appUids}
-            onClose={() => setShowConfig(false)}
-            onSaved={(savedUids) => {
+          items={items}
+          selectedUids={appUids}
+          onClose={() => setShowConfig(false)}
+          onSaved={(savedUids) => {
             setAppUids(savedUids);
             setShowConfig(false);
-            }}
+          }}
         />
-    )}
+      )}
     </>
   );
 };

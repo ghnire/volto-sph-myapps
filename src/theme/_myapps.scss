@@ -10,10 +10,10 @@
     display: flex;
     min-height: 48px;
     align-items: center;
-    gap: 10px;
     padding: 8px 12px;
     border-bottom: 1px solid #d5e5eb;
     background-color: #fff;
+    gap: 10px;
     transition: background-color 0.2s ease;
 
     &:last-child {
@@ -57,8 +57,8 @@
 
 .my-apps-app-info {
   display: flex;
-  flex: 1;
   min-width: 0;
+  flex: 1;
   align-items: center;
   gap: 12px;
 }
