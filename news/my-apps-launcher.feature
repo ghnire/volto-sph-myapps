@@ -1,1 +1,0 @@
-Introduce a personalized My Apps launcher with persistent application selections, drag-and-drop ordering, add/remove controls, and reset-to-defaults functionality.
