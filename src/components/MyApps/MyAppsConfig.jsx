@@ -165,6 +165,7 @@ const MyAppsConfig = ({ items, selectedUids, onClose, onSaved }) => {
       onClose={onClose}
       closeIcon
       size="small"
+      className="my-apps-config-modal"
       aria-labelledby="my-apps-config-title"
     >
       <Modal.Header id="my-apps-config-title">Configure My Apps</Modal.Header>

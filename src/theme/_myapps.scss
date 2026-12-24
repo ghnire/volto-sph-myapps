@@ -109,3 +109,25 @@
     color: #293676;
   }
 }
+
+// Keep the configuration dialog within the viewport.
+.ui.modal.my-apps-config-modal {
+  display: flex !important;
+  max-height: 90vh;
+  flex-direction: column;
+
+  > .header {
+    flex-shrink: 0;
+  }
+
+  > .content {
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow-y: scroll;
+    scrollbar-gutter: stable;
+  }
+
+  > .actions {
+    flex-shrink: 0;
+  }
+}
