@@ -1,0 +1,121 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout SHA-256 repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          git init --object-format=sha256
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPOSITORY}.git"
+
+          if [ "${EVENT_NAME}" = "pull_request" ]; then
+            git fetch --depth=1 origin "refs/pull/${PR_NUMBER}/merge"
+          else
+            git fetch --depth=1 origin "${COMMIT_SHA}"
+          fi
+
+          git checkout --detach FETCH_HEAD
+          git remote set-url origin "https://github.com/${REPOSITORY}.git"
+
+          test "$(git rev-parse --show-object-format)" = "sha256"
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install lint tools
+        run: |
+          npm install --no-save \
+            prettier@3.2.5 \
+            stylelint@16.13.2 \
+            stylelint-config-idiomatic-order@10.0.0 \
+            stylelint-order@6.0.4 \
+            stylelint-prettier@5.0.0 \
+            postcss-scss@4.0.6 \
+            postcss-less@6.0.0
+
+      - name: Check formatting
+        run: |
+          npx prettier --check \
+            "src/**/*.{js,jsx,scss}" \
+            --config .prettierrc
+
+      - name: Check SCSS
+        run: npx stylelint "src/**/*.scss"
+
+      - name: Check Git whitespace
+        run: |
+          git diff-tree --root --no-commit-id --check -r HEAD
+
+  eslint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout SHA-256 add-on
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          git init --object-format=sha256
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPOSITORY}.git"
+
+          if [ "${EVENT_NAME}" = "pull_request" ]; then
+            git fetch --depth=1 origin "refs/pull/${PR_NUMBER}/merge"
+          else
+            git fetch --depth=1 origin "${COMMIT_SHA}"
+          fi
+
+          git checkout --detach FETCH_HEAD
+          git remote set-url origin "https://github.com/${REPOSITORY}.git"
+
+      - name: Check out Volto 18.7
+        run: |
+          git clone https://github.com/plone/volto.git /tmp/volto
+          git -C /tmp/volto checkout 03c3a813d7986fe55b900b1d1442f09cb1b013e4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.1.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Volto dependencies
+        run: |
+          cd /tmp/volto
+          pnpm install --frozen-lockfile
+
+      - name: Run Volto ESLint
+        run: |
+          cd /tmp/volto/packages/volto
+
+          pnpm exec eslint \
+            --no-eslintrc \
+            --config /tmp/volto/packages/volto/.eslintrc \
+            "$GITHUB_WORKSPACE/src/index.js" \
+            "$GITHUB_WORKSPACE/src/components/Blocks/Listing/MyAppsTemplate.jsx" \
+            "$GITHUB_WORKSPACE/src/components/MyApps/MyAppsConfig.jsx"

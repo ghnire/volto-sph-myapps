@@ -1,0 +1,111 @@
+// My Apps configuration dialog
+
+.my-apps-selected,
+.my-apps-available {
+  padding: 0;
+  margin: 15px 0 25px;
+  list-style: none;
+
+  li {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    padding: 8px 12px;
+    border-bottom: 1px solid #d5e5eb;
+    background-color: #fff;
+    gap: 10px;
+    transition: background-color 0.2s ease;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+}
+
+.my-apps-selected {
+  li {
+    cursor: grab;
+
+    &:active {
+      cursor: grabbing;
+    }
+
+    &.drag-over {
+      background-color: #e1eaf0;
+      box-shadow: inset 0 2px 0 #293676;
+    }
+  }
+}
+
+.my-apps-drag-handle {
+  color: #5e6a72;
+  font-size: 20px;
+  letter-spacing: -3px;
+  user-select: none;
+}
+
+.my-apps-selected .ui.button,
+.my-apps-available .ui.button {
+  border-radius: 8px;
+  background-color: #f3f6f8;
+  color: #293676;
+
+  &:hover {
+    background-color: #e1eaf0;
+  }
+}
+
+.my-apps-app-info {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+}
+
+.my-apps-app-icon {
+  width: 28px !important;
+  height: 28px !important;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.my-apps-selected .ui.button.my-apps-remove-button {
+  color: #a64b55;
+
+  &:hover,
+  &:focus-visible {
+    background-color: #fbeaec;
+    color: #b42335;
+  }
+}
+
+.my-apps-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  .heading {
+    margin: 0;
+  }
+}
+
+.my-apps-configure-button {
+  display: flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #5e6a72;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background-color: #f3f6f8;
+    color: #293676;
+  }
+}
