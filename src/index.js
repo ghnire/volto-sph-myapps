@@ -1,4 +1,5 @@
 import MyAppsTemplate from './components/Blocks/Listing/MyAppsTemplate';
+import './theme/_myapps.scss';
 
 const applyConfig = (config) => {
   config.blocks.blocksConfig.listing.variations = [

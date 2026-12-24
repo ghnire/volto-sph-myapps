@@ -1,11 +1,63 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Button, Modal } from 'semantic-ui-react';
+import Component from '@plone/volto/components/theme/Component/Component';
+import Icon from '@plone/volto/components/theme/Icon/Icon';
+import deleteSVG from '@plone/volto/icons/delete.svg';
 
 const MyAppsConfig = ({ items, selectedUids, onClose, onSaved }) => {
   const [draftUids, setDraftUids] = useState([...selectedUids]);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
+  const draggedUid = useRef(null);
+  const [dragOverUid, setDragOverUid] = useState(null);
+
+  const handleDragStart = (event, uid) => {
+  draggedUid.current = uid;
+  event.dataTransfer.effectAllowed = 'move';
+  event.dataTransfer.setData('text/plain', uid);
+  };
+
+  const handleDragOver = (event, uid) => {
+  event.preventDefault();
+  event.dataTransfer.dropEffect = 'move';
+  setDragOverUid(uid);
+  };
+
+  const handleDrop = (event, targetUid) => {
+  event.preventDefault();
+
+  const sourceUid = draggedUid.current;
+
+  if (!sourceUid || sourceUid === targetUid) {
+      setDragOverUid(null);
+      draggedUid.current = null;
+      return;
+  }
+
+  setDraftUids((current) => {
+      const updated = [...current];
+      const sourceIndex = updated.indexOf(sourceUid);
+      const targetIndex = updated.indexOf(targetUid);
+
+      if (sourceIndex === -1 || targetIndex === -1) {
+      return current;
+      }
+
+      updated.splice(sourceIndex, 1);
+      updated.splice(targetIndex, 0, sourceUid);
+
+      return updated;
+  });
+
+  setDragOverUid(null);
+  draggedUid.current = null;
+  };
+
+  const handleDragEnd = () => {
+  draggedUid.current = null;
+  setDragOverUid(null);
+  };
 
   const moveApp = (index, direction) => {
     const target = index + direction;
@@ -137,8 +189,31 @@ const resetApps = async () => {
         ) : (
           <ul className="my-apps-selected">
             {selectedApps.map((item, index) => (
-              <li key={item.UID}>
-                <span>{item.title || item.id}</span>
+              <li
+                key={item.UID}
+                draggable={!saving}
+                onDragStart={(event) => handleDragStart(event, item.UID)}
+                onDragOver={(event) => handleDragOver(event, item.UID)}
+                onDrop={(event) => handleDrop(event, item.UID)}
+                onDragEnd={handleDragEnd}
+                className={dragOverUid === item.UID ? 'drag-over' : ''}
+              >
+                <span
+                  className="my-apps-drag-handle"
+                  aria-hidden="true"
+                >
+                  ⋮⋮
+                </span>
+
+                <div className="my-apps-app-info">
+                  <Component
+                    componentName="PreviewImage"
+                    item={item}
+                    alt=""
+                    className="my-apps-app-icon"
+                  />
+                  <span>{item.title || item.id}</span>
+                </div>
 
                 <Button
                     type="button"
@@ -161,12 +236,15 @@ const resetApps = async () => {
                 </Button>
 
                 <Button
-                    type="button"
-                    size="mini"
-                    onClick={() => removeApp(item.UID)}
-                    aria-label={`Remove ${item.title || item.id}`}
-                    >
-                    Remove
+                  type="button"
+                  size="mini"
+                  icon
+                  onClick={() => removeApp(item.UID)}
+                  aria-label={`Remove ${item.title || item.id}`}
+                  title={`Remove ${item.title || item.id}`}
+                  className="my-apps-remove-button"
+                >
+                  <Icon name={deleteSVG} size="18px" />
                 </Button>
               </li>
             ))}
@@ -183,7 +261,15 @@ const resetApps = async () => {
             .filter((item) => !draftUids.includes(item.UID))
             .map((item) => (
                 <li key={item.UID}>
-                <span>{item.title || item.id}</span>
+                <div className="my-apps-app-info">
+                  <Component
+                    componentName="PreviewImage"
+                    item={item}
+                    alt=""
+                    className="my-apps-app-icon"
+                  />
+                  <span>{item.title || item.id}</span>
+                </div>
 
                 <Button
                     type="button"

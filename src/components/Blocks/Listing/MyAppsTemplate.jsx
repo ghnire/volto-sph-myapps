@@ -5,6 +5,8 @@ import ConditionalLink from '@plone/volto/components/manage/ConditionalLink/Cond
 import Component from '@plone/volto/components/theme/Component/Component';
 import { flattenToAppURL } from '@plone/volto/helpers/Url/Url';
 import MyAppsConfig from '../../MyApps/MyAppsConfig';
+import Icon from '@plone/volto/components/theme/Icon/Icon';
+import settingsSVG from '@plone/volto/icons/settings.svg';
 
 const MyAppsTemplate = ({ items, isEditMode }) => {
   const [appUids, setAppUids] = useState(null);
@@ -61,10 +63,12 @@ const MyAppsTemplate = ({ items, isEditMode }) => {
           {!isEditMode && (
             <button
               type="button"
+              className="my-apps-configure-button"
               onClick={() => setShowConfig(true)}
               aria-label="Configure My Apps"
-            >
-              Configure
+              title="Configure My Apps"
+              >
+              <Icon name={settingsSVG} size="20px" />
             </button>
           )}
         </div>
